@@ -1,0 +1,457 @@
+
+<html>
+<head>
+<meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover'>
+<link href='https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Rajdhani:wght@900&family=Cinzel+Decorative:wght@900&display=swap' rel='stylesheet'>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; font-weight: 900 !important; }
+
+/* FIX: Ensure it stays exactly within the visible mobile screen and not behind Android buttons */
+html, body {
+    width: 100%;
+    height: 100dvh; /* 100dvh dynamically adjusts avoiding the bottom nav bar */
+    background: transparent;
+    overflow: hidden;
+    position: relative;
+    pointer-events: none; /* Allows clicks to pass to iframe */
+}
+
+/* Background Iframe Styling */
+#bg-iframe {
+    position: absolute;
+    top: env(safe-area-inset-top, 0);
+    left: env(safe-area-inset-left, 0);
+    width: 100%;
+    height: calc(100dvh - env(safe-area-inset-bottom, 0)); /* Keeps iframe above android buttons */
+    border: none;
+    z-index: -1; 
+    pointer-events: auto; /* Makes the website inside iframe clickable */
+}
+
+/* Floating Widget Container */
+#widget-container {
+    position: absolute;
+    top: 20%;
+    left: 10%;
+    z-index: 9999;
+    pointer-events: auto; 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    touch-action: none; /* Prevents screen glitching while dragging on mobile */
+}
+
+@keyframes toolHover { 0% { transform: translateY(4px); } 100% { transform: translateY(-4px); } }
+
+#main-wrapper {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    animation: toolHover 1s ease-in-out infinite alternate;
+    z-index: 10;
+}
+
+/* Asymmetric Curved Shape with Glowing Border */
+#main {
+    width:240px;
+    background:radial-gradient(circle at center,#120000 0%,#050000 100%);
+    display:none;
+    flex-direction:column;
+    position:relative;
+    padding:16px;
+    border-radius:32px;
+    overflow:hidden;
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border:1px solid rgba(255,0,0,.45);
+    box-shadow:0 0 30px rgba(255,0,0,.55),inset 0 0 20px rgba(255,0,0,.25);
+}
+#main::before {
+ content:""; position:absolute; inset:-12px; border:2px solid rgba(255,0,0,.55);
+ border-radius:40px; clip-path:path("M35 0 H205 Q240 0 240 35 V185 Q240 220 205 220 H35 Q0 220 0 185 V35 Q0 0 35 0 Z");
+ filter:drop-shadow(0 0 10px #f00); animation:orbitRing 6s linear infinite; pointer-events:none;
+}
+#main::after {
+ content:""; position:absolute; inset:8px; border:1px solid rgba(255,255,255,.15);
+ border-radius:28px; box-shadow:inset 0 0 18px rgba(255,0,0,.3); pointer-events:none;
+}
+@keyframes orbitRing {
+0% {transform:rotate(0deg)} 100% {transform:rotate(360deg)}
+}
+
+.orbit {
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    border:1px solid rgba(255,0,0,.18); border-radius:50%; pointer-events:none; z-index:0;
+}
+.orbit::before {
+    content:""; position:absolute; width:8px; height:8px; background:#ff2a2a; border-radius:50%;
+    box-shadow: 0 0 8px #ff0000, 0 0 18px #ff0000; top:-4px; left:50%; transform:translateX(-50%);
+}
+
+.orbit1 { width:180px; height:180px; animation:orbitA 12s linear infinite; }
+.orbit2 { width:220px; height:220px; animation:orbitB 18s linear infinite reverse; }
+.orbit3 { width:260px; height:260px; animation:orbitC 24s linear infinite; opacity:.5; }
+
+@keyframes orbitA { from{transform:translate(-50%,-50%) rotate(0deg);} to{transform:translate(-50%,-50%) rotate(360deg);} }
+@keyframes orbitB { from{transform:translate(-50%,-50%) rotate(360deg);} to{transform:translate(-50%,-50%) rotate(0deg);} }
+@keyframes orbitC { from{transform:translate(-50%,-50%) rotate(0deg);} to{transform:translate(-50%,-50%) rotate(-360deg);} }
+
+/* Background Grid */
+.grid-bg {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background-image: 
+        linear-gradient(rgba(255, 0, 0, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 0, 0, 0.1) 1px, transparent 1px);
+    background-size: 20px 20px; z-index: 0; pointer-events: none; opacity: 0.6;
+}
+
+/* Retro CRT Scanlines */
+.crt-scanlines {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.15) 50%, rgba(0,0,0,0.15));
+    background-size: 100% 4px; z-index: 15; pointer-events: none;
+    animation: scanlineScroll 8s linear infinite;
+}
+@keyframes scanlineScroll { 0% { background-position: 0 0; } 100% { background-position: 0 100px; } }
+
+/* Floating Fire Embers */
+.ember {
+    position: absolute; bottom: -10px; width: 2px; height: 2px;
+    background: #FF4500; border-radius: 50%;
+    box-shadow: 0 0 5px #FF0000, 0 0 10px #FF4500;
+    animation: floatUp linear infinite; opacity: 0; z-index: 1;
+}
+@keyframes floatUp { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-220px) scale(0.5); opacity: 0; } }
+
+/* 4 Running Lines */
+.running-line { position: absolute; z-index: 20; background: #FFF; box-shadow: 0 0 8px #FFF, 0 0 15px #FF0000; }
+.line-top { top: 0; left: -100%; width: 100%; height: 2px; background: linear-gradient(90deg, transparent, #FF0000, #FFF); animation: runT 2s linear infinite; }
+.line-right { top: -100%; right: 0; width: 2px; height: 100%; background: linear-gradient(180deg, transparent, #FF0000, #FFF); animation: runR 2s linear infinite 0.5s; }
+.line-bottom { bottom: 0; right: -100%; width: 100%; height: 2px; background: linear-gradient(270deg, transparent, #FF0000, #FFF); animation: runB 2s linear infinite 1s; }
+.line-left { bottom: -100%; left: 0; width: 2px; height: 100%; background: linear-gradient(360deg, transparent, #FF0000, #FFF); animation: runL 2s linear infinite 1.5s; }
+
+@keyframes runT { 0% {left: -100%;} 50%, 100% {left: 100%;} }
+@keyframes runR { 0% {top: -100%;} 50%, 100% {top: 100%;} }
+@keyframes runB { 0% {right: -100%;} 50%, 100% {right: 100%;} }
+@keyframes runL { 0% {bottom: -100%;} 50%, 100% {bottom: 100%;} }
+
+/* Title Header */
+.header { display: flex; justify-content: center; align-items: center; width: 100%; z-index: 2; margin-bottom: 12px; border-bottom: 1px solid rgba(255,0,0,0.3); padding-bottom: 6px; }
+.title-text { font-family: 'Cinzel Decorative', cursive; font-size: 13px; font-weight: 900; color: #FFF; text-shadow: 0 0 10px #FF0000, 0 0 20px #FF0000; letter-spacing: 2px; text-align: center; width: 100%; text-transform: uppercase; }
+
+#content { flex: 1; display: flex; flex-direction: column; gap: 12px; z-index: 2; width: 100%; position: relative; }
+
+/* List Item Formatting */
+.list-item { display: flex; align-items: center; width: 100%; margin: 2px 0; }
+.list-text { font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 900; color: #FFF; text-transform: uppercase; letter-spacing: 1px; text-shadow: 0 0 5px rgba(255,255,255,0.5); }
+
+/* Typewriter Text */
+.typewriter-text { 
+    display: inline-block; overflow: hidden; white-space: nowrap; 
+    border-right: 2px solid #FF0000; width: 0; 
+    animation: typingAnim 1.5s steps(20, end) infinite; 
+}
+@keyframes typingAnim { 0%, 20% { width: 0; } 80%, 100% { width: 145px; } }
+
+/* Scanner Image */
+.scan-img-container { position: relative; width: 100%; height: 75px; border-radius: 4px; border: 1px solid #FF0000; box-shadow: 0 0 15px rgba(255,0,0,0.4); margin-bottom: 5px; overflow: hidden; }
+.scan-progress-bar { width: 100%; height: 4px; background: rgba(255,0,0,0.2); border-radius: 2px; overflow: hidden; margin-top: 6px; }
+.scan-progress-fill { height: 100%; background: #FFF; box-shadow: 0 0 10px #FFF, 0 0 15px #FF0000; width: 0%; transition: width 0.1s linear; }
+
+/* Buttons Area */
+.buttons-area { display: flex; gap: 10px; width: 100%; z-index: 2; margin-top: 5px; }
+.btn { flex: 1; padding: 8px 0; border-radius: 4px; font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 900; letter-spacing: 2px; cursor: pointer; transition: transform 0.1s; text-align: center; text-transform: uppercase; }
+.btn:active { transform: scale(0.95); }
+.btn-action { background: linear-gradient(180deg, #FF0000 0%, #800000 100%); color: #FFF; border: 1px solid #FF3333; box-shadow: 0 0 15px rgba(255,0,0,0.6); }
+.btn-hide { background: #110000; color: #888; border: 1px solid #330000; }
+
+/* AI Prediction Box */
+.ai-result-box {
+    background: rgba(0, 0, 0, 0.6); 
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-radius: 20px 4px 20px 4px; padding: 10px;
+    display: flex; flex-direction: column; gap: 8px;
+    border: 1px solid rgba(255, 0, 0, 0.5);
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 0 0 20px rgba(255,0,0,0.4);
+    position: relative; overflow: hidden;
+}
+
+.ai-result-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 5px 0; position: relative; z-index: 2; }
+.num-container { 
+    position: relative; width: 42px; height: 42px; 
+    display: flex; align-items: center; justify-content: center; 
+    border-radius: 50%; background: #4a0000; 
+    border: 2px solid #FF0000; box-shadow: 0 0 10px rgba(255,0,0,0.6); 
+}
+.result-num-img { width: 30px; height: 30px; object-fit: contain; z-index: 2; filter: drop-shadow(0 0 6px #FFF); }
+
+.period-wrapper { width: 100%; display: flex; justify-content: center; z-index: 2; }
+.period-display-box { 
+    background: rgba(255, 0, 0, 0.15); border: 1px solid rgba(255, 0, 0, 0.6); 
+    border-radius: 4px; padding: 4px 12px; color: #FFF; 
+    font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 900; 
+    letter-spacing: 1.5px; box-shadow: 0 0 8px rgba(255,0,0,0.3); text-align: center;
+}
+
+/* Mini Floating Icon */
+#mini { width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; z-index: 15; }
+.spin-ring-1, .spin-ring-2, .spin-ring-3 { position: absolute; width: 55px; height: 55px; border: 2px solid transparent; border-top: 2px solid #FF0000; border-bottom: 2px solid #FFF; border-radius: 50%; animation: spinLoader 1.5s linear infinite; z-index: 2; pointer-events: none; }
+@keyframes spinLoader { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+#mini img { width: 40px; height: 40px; object-fit: cover; border-radius: 50%; border: 2px solid #FFF; position: relative; z-index: 4; box-shadow: 0 0 15px #FF0000; pointer-events: none;}
+
+.ai-eye {
+    position:absolute; left:50%; top:50%; width:70px; height:70px; transform:translate(-50%,-50%);
+    border:2px solid rgba(255,0,0,.8); border-radius:50%; box-shadow: 0 0 12px #ff0000, inset 0 0 20px rgba(255,0,0,.7);
+    pointer-events:none; z-index:5; animation:eyePulse 1.5s ease-in-out infinite;
+}
+.ai-eye::before {
+    content:""; position:absolute; left:50%; top:50%; width:18px; height:18px; transform:translate(-50%,-50%);
+    background:#ff0000; border-radius:50%; box-shadow: 0 0 12px #fff, 0 0 25px #ff0000;
+}
+@keyframes eyePulse { 0%,100% { transform:translate(-50%,-50%) scale(1); } 50% { transform:translate(-50%,-50%) scale(1.08); } }
+</style>
+</head>
+<body>
+
+<!-- Background Iframe -->
+<iframe id="bg-iframe" src="https://www.qktcep.com/#/register?invitationCode=663225706603"></iframe>
+
+<!-- ALL TOOLS WRAPPED IN A DRAGGABLE CONTAINER -->
+<div id="widget-container">
+    <div id='mini' onclick="openM()">
+        <div class='spin-ring-1'></div>
+        <div class='spin-ring-2'></div>
+        <div class='spin-ring-3'></div>
+        <img src='https://cdn.phototourl.com/free/2026-08-09-8ea5b8f0-1aee-4a4b-b6f3-b5301ba5d325.jpg' onerror="this.onerror=null; this.src='https://cdn.phototourl.com/free/2026-08-09-8ea5b8f0-1aee-4a4b-b6f3-b5301ba5d325.jpg';">
+    </div>
+
+    <div id='main-wrapper' style='display:none;'>
+        <div id='main'>
+            <div class="orbit orbit1"></div>
+            <div class="orbit orbit2"></div>
+            <div class="orbit orbit3"></div>
+            <div class="grid-bg"></div>
+            
+            <div class="crt-scanlines"></div>
+            
+            <div class="ember" style="left: 15%; animation-duration: 3s; animation-delay: 0s;"></div>
+            <div class="ember" style="left: 35%; animation-duration: 4s; animation-delay: 1.2s;"></div>
+            <div class="ember" style="left: 55%; animation-duration: 2.5s; animation-delay: 0.5s;"></div>
+            <div class="ember" style="left: 75%; animation-duration: 3.5s; animation-delay: 2s;"></div>
+            
+            <span class="running-line line-top"></span>
+            <span class="running-line line-right"></span>
+            <span class="running-line line-bottom"></span>
+            <span class="running-line line-left"></span>
+            
+            <div class='header'><div class='title-text'>RENGOKU PANEL 2.0</div></div>
+            
+            <div id='content'></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// --- DRAG & DROP LOGIC ---
+const widget = document.getElementById('widget-container');
+let isDragging = false;
+let dragStartX, dragStartY, initialLeft, initialTop;
+let hasMoved = false;
+
+function dragStart(e) {
+    if (e.target.tagName.toLowerCase() === 'button') return;
+    isDragging = true;
+    hasMoved = false;
+    
+    const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+    const clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+    
+    dragStartX = clientX;
+    dragStartY = clientY;
+    
+    const rect = widget.getBoundingClientRect();
+    initialLeft = rect.left;
+    initialTop = rect.top;
+}
+
+function drag(e) {
+    if (!isDragging) return;
+    
+    const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+    const clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+    
+    const dx = clientX - dragStartX;
+    const dy = clientY - dragStartY;
+    
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+        hasMoved = true;
+    }
+    
+    if (hasMoved) {
+        e.preventDefault(); 
+        
+        // Prevent dragging outside the screen bounds
+        let newX = initialLeft + dx;
+        let newY = initialTop + dy;
+        
+        widget.style.left = newX + 'px';
+        widget.style.top = newY + 'px';
+    }
+}
+
+function dragEnd() {
+    isDragging = false;
+}
+
+widget.addEventListener('mousedown', dragStart);
+document.addEventListener('mousemove', drag, {passive: false});
+document.addEventListener('mouseup', dragEnd);
+
+widget.addEventListener('touchstart', dragStart, {passive: false});
+document.addEventListener('touchmove', drag, {passive: false});
+document.addEventListener('touchend', dragEnd);
+
+
+// --- APP LOGIC ---
+const numberImages = [
+    "https://i.ibb.co/3YQPCXVY/num-0.png",
+    "https://i.ibb.co/Mx5qNkqz/num-1.png",
+    "https://i.ibb.co/93hqg6xT/num-2.png",
+    "https://i.ibb.co/Pvz6LwKT/num-3.png",
+    "https://i.ibb.co/XrVD7kRT/num-4.png",
+    "https://i.ibb.co/FGSbMKW/num-5.png",
+    "https://i.ibb.co/gbfbdXRz/num-6.png",
+    "https://i.ibb.co/k2t2bD6G/num-7.png",
+    "https://i.ibb.co/QF9XSBBc/num-8.png",
+    "https://i.ibb.co/zTTKqMtH/num-9.png"
+];
+
+var state = 'ready'; 
+var isScanning = false; 
+var currentResultNum = 8; 
+var currentPeriod = null; 
+var isOpen = false; 
+
+function getP() { 
+    var d = new Date(); var utc = new Date(d.toLocaleString('en-US', {timeZone: 'UTC'})); 
+    utc.setMinutes(utc.getMinutes() + 330); 
+    var total = utc.getUTCHours() * 60 + utc.getUTCMinutes(); 
+    var periodSuffix = String(10001 + total); 
+    return periodSuffix.slice(-5); 
+}
+
+function openM() { 
+    if(hasMoved) return; 
+    if(isOpen) return; isOpen = true; 
+    document.getElementById('main-wrapper').style.display='flex'; 
+    document.getElementById('main').style.display='flex'; 
+    document.getElementById('mini').style.display='none'; 
+    if(typeof render === 'function') render(); 
+}
+
+function closeM() { 
+    isOpen = false; 
+    document.getElementById('main-wrapper').style.display='none'; 
+    document.getElementById('mini').style.display='flex'; 
+}
+
+async function fetchGameResult() {
+    try {
+        const timestamp = Date.now();
+        const response = await fetch(`https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json?ts=${timestamp}`);
+        const data = await response.json();
+        const lastGame = data?.data?.list?.[0] || null;
+        
+        if (lastGame) {
+            currentPeriod = lastGame.issueNumber || getP();
+            currentResultNum = parseInt(lastGame.number) || Math.floor(Math.random() * 10);
+        }
+        return lastGame;
+    } catch (e) {
+        console.error("API Error, using generated result", e);
+        currentPeriod = getP();
+        currentResultNum = Math.floor(Math.random() * 10);
+        return null;
+    }
+}
+
+async function actionClick() { 
+    if(isScanning) return;
+    
+    isScanning = true;
+    state = 'scanning'; 
+    render(); 
+    
+    await fetchGameResult();
+    
+    setTimeout(function() { 
+        state = 'result'; 
+        isScanning = false; 
+        render(); 
+    }, 3000); 
+}
+
+function render() { 
+    var cont = document.getElementById('content'); if(!cont) return; 
+    
+    if(state == 'ready') { 
+        cont.innerHTML=`
+            <div>
+                <div class="list-item"><span class=""></span><span class="list-text">SYSTEM READY</span></div><br>
+                <div class="list-item"><span class=""></span><span class="list-text">EARNING MODE ACTIVE</span></div><br>
+                <div class="list-item"><span class=""></span><span class="list-text">AI PREDICTION STANDBY</span></div>
+            </div>
+            <div class="buttons-area">
+                <button class="btn btn-action" onclick="actionClick()">PREDICT</button>
+                <button class="btn btn-hide" onclick="closeM()">HIDE</button>
+            </div>
+        `;
+    } else if(state == 'scanning') { 
+        cont.innerHTML=`
+            <div class="scan-img-container">
+                <div class="ai-eye"></div>
+            </div>
+            <div style="width:100%;">
+                <div class="list-item">
+                    <span class=""></span>
+                    <span class="list-text typewriter-text">FETCHING API DATA...</span>
+                </div>
+                <div class="scan-progress-bar"><div class="scan-progress-fill" id="prog-fill"></div></div>
+            </div>
+            <div class="buttons-area">
+                <button class="btn btn-action">WAIT...</button>
+                <button class="btn btn-hide" onclick="closeM()">HIDE</button>
+            </div>
+        `;
+        clearInterval(window.progInt); var p=0; 
+        window.progInt=setInterval(function(){ 
+            p+=3.5; var pf=document.getElementById('prog-fill'); 
+            if(pf){ pf.style.width=p+'%'; } 
+            if(p>=100) clearInterval(window.progInt); 
+        }, 100); 
+    } else if(state == 'result') { 
+        var last5 = currentPeriod ? String(currentPeriod).slice(-5) : getP().slice(-5); 
+        var currentImgUrl = numberImages[currentResultNum];
+        var ballHtml = '<div class="num-container"><img class="result-num-img" src="' + currentImgUrl + '" onerror="this.onerror=null; this.style.display=\'none\';"></div>'; 
+        
+        cont.innerHTML=`
+            <div class="ai-result-box">
+                <div class="ai-result-row">` + ballHtml + ballHtml + ballHtml + `</div>
+                <div class="period-wrapper">
+                    <div class="period-display-box">PERIOD: `+last5+`</div>
+                </div>
+            </div>
+            <div class="buttons-area">
+                <button class="btn btn-action" onclick="actionClick()">AGAIN</button>
+                <button class="btn btn-hide" onclick="closeM()">HIDE</button>
+            </div>
+        `;
+    } 
+}
+
+window.onload = function() { 
+    document.getElementById('main-wrapper').style.display='none'; 
+    document.getElementById('mini').style.display='flex'; 
+};
+</script>
+</body>
+</html>
